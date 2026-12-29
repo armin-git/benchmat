@@ -134,7 +134,7 @@ export const OBJECTS = [
         layer: 3,
         role: "Protects the ink tube, forms the internal spline tracks for the cam, and provides a grip surface.",
         svgType: "rect",
-        x: 250, y: 192, w: 100, h: 118, fill: "#385b57", stroke: "#bcd4d0",
+        x: 175, y: 192, w: 100, h: 118, fill: "#385b57", stroke: "#bcd4d0",
       },
       {
         id: "ink-tube",
@@ -143,7 +143,7 @@ export const OBJECTS = [
         layer: 4,
         role: "Stores thick oil-based paste ink fed downward by gravity and capillary action.",
         svgType: "pipe",
-        x: 282, y: 206, w: 36, h: 92, fill: "#284b8c", stroke: "#bfd4fa",
+        x: 325, y: 206, w: 36, h: 92, fill: "#284b8c", stroke: "#bfd4fa",
       },
       {
         id: "spring",
