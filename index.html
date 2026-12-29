@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BENCHMAT — Take Everyday Things Apart</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23142624'/%3E%3Crect x='7' y='9' width='18' height='4' rx='1.5' fill='%23e86f3d'/%3E%3Crect x='7' y='15' width='18' height='4' rx='1.5' fill='%23c4dad6'/%3E%3Crect x='7' y='21' width='18' height='4' rx='1.5' fill='%235a99ad'/%3E%3C/svg%3E" />
+  <meta
+    name="description"
+    content="Interactive exploded-view teardown bench for everyday objects: peel layers apart, remove real parts, ask what breaks, and quiz yourself on Pollinations quest credit."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.70/dist/connect.js"
+  ></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <rect x="3" y="5" width="18" height="3.5" rx="1" fill="#e86f3d"/>
+          <rect x="3" y="10.5" width="18" height="3.5" rx="1" fill="#d9e8e5"/>
+          <rect x="3" y="16" width="18" height="3.5" rx="1" fill="#5a99ad"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">BENCHMAT</div>
+        <div class="brand-sub">precision teardown bench</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="picker-pill" title="Text model">
+        <span class="dot-orange"></span>
+        <select id="model-select" aria-label="Text model">
+          <option value="openai/gpt-6-luna">gpt-6-luna</option>
+          <option value="tencent/hy4-flash">hy4-flash</option>
+          <option value="deepseek/deepseek-v4.1-flash-1017">deepseek-v4.1-flash</option>
+        </select>
+      </label>
+
+      <div class="cost-pill" id="cost-text">0 calls · $0.0000</div>
+
+      <polli-connect
+        id="polli-connect"
+        app-key="pk_AV5w4DtHZnLjU9FO"
+        models="text"
+        budget="1"
+        expiry="7"
+        permissions="profile,usage"
+        label="Connect Pollinations"
+      ></polli-connect>
+    </div>
+  </header>
+
+  <main class="bench">
+    <div class="alert-bar" id="alert-bar" role="alert" hidden>
+      <span id="alert-text"></span>
+      <button type="button" class="alert-close" id="alert-close" aria-label="Dismiss error">×</button>
+    </div>
+
+    <div class="auth-banner" id="auth-banner">
+      <span>
+        <strong>Verified blueprints ready offline.</strong> Connect Pollinations above (<code>text</code> only, <code>$1</code> safety cap) to unlock live failure analysis, part Q&amp;A, quizzes, and custom object teardowns on quest credit.
+      </span>
+    </div>
+
+    <!-- Object Picker + Custom Teardown Bar -->
+    <section class="ribbon">
+      <div class="object-tabs" id="object-tabs" role="tablist" aria-label="Objects to inspect"></div>
+      <form id="custom-form" class="custom-form">
+        <input
+          type="text"
+          id="custom-input"
+          maxlength="80"
+          placeholder="Or open any object (e.g. bicycle hub, microwave)..."
+        />
+        <button type="submit" class="btn-orange" id="custom-btn">TAKE APART →</button>
+      </form>
+    </section>
+
+    <!-- Main Two-Column Cutting Mat -->
+    <section class="bench-grid">
+      <div class="mat-column">
+        <div class="mat-card">
+          <div class="mat-head">
+            <div>
+              <h1 class="obj-title" id="obj-title">Drip Coffee Maker</h1>
+              <div class="obj-sub" id="obj-sub">Thermal siphon pump · 7 verified parts</div>
+            </div>
+            <div class="explode-ctrl">
+              <label for="explode-range">EXPLODE <span id="explode-pct">35%</span></label>
+              <input type="range" id="explode-range" min="0" max="100" value="35" />
+            </div>
+          </div>
+
+          <!-- Exploded Schematic SVG OR Custom Blueprint Stack -->
+          <div class="canvas-mat">
+            <svg id="schematic-svg" class="schematic-svg" viewBox="0 0 600 430" role="img" aria-label="Interactive exploded schematic diagram"></svg>
+            <div id="custom-stack" class="custom-stack" hidden></div>
+          </div>
+
+          <!-- Parts Tray -->
+          <div class="tray">
+            <div class="tray-head">
+              <span>REMOVED PARTS TRAY (<span id="tray-count">0</span>)</span>
+              <button type="button" class="btn-link" id="reassemble-btn" hidden>Reassemble All</button>
+            </div>
+            <div id="tray-chips" class="tray-chips">
+              <span class="tray-empty">Click any part above to inspect or remove it onto the mat.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Inspector Drawer -->
+      <aside class="inspector-card">
+        <div class="insp-eyebrow">PART INSPECTOR</div>
+        <h2 class="insp-name" id="insp-name">Select a part</h2>
+        <div class="insp-material" id="insp-material"></div>
+        <p class="insp-role" id="insp-role">Click any component on the exploded schematic to read its verified real-world function and remove it to see what breaks.</p>
+
+        <div class="insp-actions" id="insp-actions" hidden>
+          <button type="button" class="btn-secondary" id="toggle-remove-btn">Remove Part</button>
+          <button type="button" class="btn-orange" id="what-breaks-btn">What Breaks Without It?</button>
+        </div>
+
+        <div class="ai-result" id="failure-box" hidden></div>
+
+        <form id="ask-form" class="ask-form" hidden>
+          <input type="text" id="ask-input" maxlength="160" placeholder="Ask an engineer about this part..." />
+          <button type="submit" class="btn-secondary" id="ask-btn">Ask</button>
+        </form>
+        <div class="ai-result" id="answer-box" hidden></div>
+
+        <div class="quiz-section">
+          <div class="quiz-head">
+            <span class="insp-eyebrow" style="margin:0;">DIAGNOSTIC QUIZ</span>
+            <button type="button" class="btn-link" id="quiz-btn">Generate Quiz</button>
+          </div>
+          <div id="quiz-box" class="quiz-box" hidden></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener noreferrer">
+        <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="22" />
+      </a>
+      <span>Zero backend · Quest credit ready</span>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/armin-git/benchmat" target="_blank" rel="noopener noreferrer">Source</a>
+      <span>·</span>
+      <a href="https://github.com/pollinations/pollinations/issues/24040" target="_blank" rel="noopener noreferrer">Quest #24040</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
