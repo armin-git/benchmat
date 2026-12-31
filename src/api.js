@@ -91,7 +91,7 @@ async function callJson({ apiKey, model, systemPrompt, userPrompt, maxTokens = 1
 }
 
 export async function explainFailureMode({ apiKey, model, objectName, part, removedParts, onUsage }) {
-  const removedList = removedParts.length > 0 ? removedParts.join(", ") : part.name;
+  const removedList = [...new Set([...removedParts, part.name])].join(", ");
   const parsed = await callJson({
     apiKey,
     model,
